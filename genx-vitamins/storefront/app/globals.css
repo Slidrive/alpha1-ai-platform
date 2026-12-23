@@ -1,0 +1,226 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  background: #fafaf8;
+  color: #0e0e10;
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  letter-spacing: -0.03em;
+}
+
+/* ----- Ad reel scaffolding ----- */
+.reel {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.reel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+      circle at 20% 15%,
+      rgba(198, 255, 61, 0.14),
+      transparent 55%
+    ),
+    radial-gradient(circle at 85% 85%, rgba(255, 77, 28, 0.14), transparent 55%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.reel-grid {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.reel-scanline {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(198, 255, 61, 0.22) 50%,
+    transparent 100%
+  );
+  animation: reel-scan 3.5s linear infinite;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.reel-bottle {
+  animation: reel-bottle 7s ease-in-out infinite;
+  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.45));
+}
+
+.reel-copy {
+  animation: reel-fade 7s linear infinite;
+}
+
+.reel-copy--delay-1 {
+  animation-delay: -4.6s;
+}
+
+.reel-pulse {
+  animation: reel-pulse 2.4s ease-in-out infinite;
+}
+
+.reel-marquee-track {
+  animation: reel-marquee 18s linear infinite;
+}
+
+@keyframes reel-bottle {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-18px) rotate(2deg);
+  }
+}
+
+@keyframes reel-fade {
+  0%,
+  20% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  28%,
+  45% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  53%,
+  100% {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes reel-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes reel-scan {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes reel-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* Reduce motion respect */
+@media (prefers-reduced-motion: reduce) {
+  .reel-bottle,
+  .reel-copy,
+  .reel-pulse,
+  .reel-scanline,
+  .reel-marquee-track {
+    animation: none !important;
+  }
+}
+
+/* ----- Buttons ----- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.4rem;
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn-primary {
+  background: #0e0e10;
+  color: #fafaf8;
+}
+
+.btn-primary:hover {
+  background: #2a2a2e;
+}
+
+.btn-accent {
+  background: #c6ff3d;
+  color: #0e0e10;
+}
+
+.btn-accent:hover {
+  background: #d7ff65;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: #0e0e10;
+  border: 1.5px solid #0e0e10;
+}
+
+.btn-ghost:hover {
+  background: #0e0e10;
+  color: #fafaf8;
+}
+
+/* ----- Section helpers ----- */
+.container-x {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
