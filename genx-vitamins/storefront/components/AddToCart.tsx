@@ -1,84 +1,64 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { addToCart } from "@/lib/cart";
-import type { Product } from "@/lib/products";
+import { FREE_SHIPPING_AT, canSubscribe, money, subscriptionPrice, type Product } from "@/lib/products";
 
 export default function AddToCart({ product }: { product: Product }) {
-  const [subscription, setSubscription] = useState(true);
-  const [added, setAdded] = useState(false);
+  const subs = canSubscribe(product);
+  const [subscription, setSubscription] = useState(false);
+  const [size, setSize] = useState<string>();
+  const [status, setStatus] = useState<"idle" | "added" | "size" | "blocked">("idle");
+  const price = subscription ? subscriptionPrice(product) : product.price;
 
-  const price = subscription ? product.subscriptionPrice : product.price;
-  const savings = product.price - product.subscriptionPrice;
+  const add = () => {
+    if (product.sizes && !size) return setStatus("size");
+    setStatus(addToCart({ handle: product.handle, size, subscription }) ? "added" : "blocked");
+  };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-3">
-        <button
-          type="button"
-          onClick={() => setSubscription(true)}
-          className={`rounded-2xl border p-4 text-left transition ${
-            subscription
-              ? "border-ink bg-ink text-bone"
-              : "border-mist bg-white hover:border-ink"
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-widest">
-              Subscribe
-            </span>
-            <span
-              className={`chip ${
-                subscription ? "bg-lime text-ink" : "bg-lime/20 text-ink"
-              }`}
-            >
-              Save ${savings}
-            </span>
+    <div className="flex flex-col gap-5">
+      {subs && (
+        <fieldset className="grid gap-3 sm:grid-cols-2">
+          <legend className="sr-only">How often</legend>
+          {[
+            { sub: false, h: "One time", p: product.price, d: "Buy it once. No commitment." },
+            { sub: true, h: "Monthly, save 20%", p: subscriptionPrice(product), d: "Every 30 days. Cancel anytime." },
+          ].map((o) => (
+            <label key={o.h} className={`option ${subscription === o.sub ? "option-on" : ""}`}>
+              <input type="radio" name="plan" className="sr-only" checked={subscription === o.sub}
+                onChange={() => { setSubscription(o.sub); setStatus("idle"); }} />
+              <span className="text-sm font-semibold">{o.h}</span>
+              <span className="font-display text-2xl font-bold">{money(o.p)}</span>
+              <span className="text-sm text-steel">{o.d}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {product.sizes && (
+        <fieldset>
+          <legend className="mb-2 text-sm font-semibold">Size</legend>
+          <div className="flex flex-wrap gap-2">
+            {product.sizes.map((s) => (
+              <label key={s} className={`option min-w-[3.5rem] items-center !py-2.5 ${size === s ? "option-on" : ""}`}>
+                <input type="radio" name="size" className="sr-only" checked={size === s}
+                  onChange={() => { setSize(s); setStatus("idle"); }} />
+                <span className="font-bold">{s}</span>
+              </label>
+            ))}
           </div>
-          <div className="mt-2 font-display text-2xl font-black">
-            ${product.subscriptionPrice}
-          </div>
-          <div className="mt-1 text-xs opacity-70">
-            Every 30 days. Cancel anytime. Really.
-          </div>
-        </button>
-        <button
-          type="button"
-          onClick={() => setSubscription(false)}
-          className={`rounded-2xl border p-4 text-left transition ${
-            !subscription
-              ? "border-ink bg-ink text-bone"
-              : "border-mist bg-white hover:border-ink"
-          }`}
-        >
-          <div className="text-xs font-bold uppercase tracking-widest">
-            One-time
-          </div>
-          <div className="mt-2 font-display text-2xl font-black">
-            ${product.price}
-          </div>
-          <div className="mt-1 text-xs opacity-70">Buy it once. No commitment.</div>
-        </button>
-      </div>
-
-      <button
-        type="button"
-        onClick={() => {
-          addToCart(product.handle, subscription);
-          setAdded(true);
-          setTimeout(() => setAdded(false), 1600);
-        }}
-        className="btn btn-primary w-full py-4 text-base"
-      >
-        {added ? "Added to cart ✓" : `Add to cart — $${price}`}
+        </fieldset>
+      )}
+      <button type="button" onClick={add} className="btn btn-lime w-full text-lg">
+        Add to cart, {money(price)}
       </button>
-
-      <ul className="grid grid-cols-2 gap-2 text-xs text-ash">
-        <li>✓ Free shipping over $60</li>
-        <li>✓ 90-day guarantee</li>
-        <li>✓ Third-party tested</li>
-        <li>✓ Cancel sub in 1 click</li>
-      </ul>
+      <p role="status" className="min-h-[1.5rem] text-sm">
+        {status === "added" && <>Added. <Link href="/cart" className="link">View cart</Link></>}
+        {status === "size" && <span className="text-amber">Pick a size first.</span>}
+        {status === "blocked" && <span className="text-amber">Your browser is blocking saved carts. Turn off private browsing and try again.</span>}
+        {status === "idle" && <span className="text-steel">Free shipping on orders of {money(FREE_SHIPPING_AT)} or more.</span>}
+      </p>
     </div>
   );
 }

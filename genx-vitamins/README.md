@@ -12,18 +12,19 @@ genx-vitamins/
 └── content/        "Escape from Shopify" content series — audience fuel
 ```
 
-## Phase 1 status (this commit)
+## Status
 
-**Done:**
-- Next.js 15 storefront with App Router, TypeScript, Tailwind
-- 6 pages: home, shop, product detail (12 products), cart, about, contact
-- 12 Gen X-focused products with real dosing, stacks, supplement facts
-- Cart with localStorage persistence + subscription toggle
-- CSS-animated **AdReel** component — the short "video ads" embedded on every page (no video files, no hosting cost, no DMCA risk, auto-playing loops with grid/scanline/pulsing halo/marquee)
-- Brand system (ink/bone/lime/blood palette, Space Grotesk + Inter)
-- Responsive, accessible, respects `prefers-reduced-motion`
+**Working:** home, shop with category filter, 9 product pages, cart, about, contact. New branding: blue-to-lime X,
+silver edges, G badge, black carbon. The logo animation plays once on the home page.
 
-**Next phases:** see STACK.md for the full 2-year roadmap.
+**Not built yet:** payment, monthly billing, order emails, supplier connection. The cart says "Checkout opens soon".
+
+**Before selling:** real product photos, the manufacturer's Supplement Facts panel on each supplement page, and
+`NEXT_PUBLIC_CONTACT_EMAIL` set in the host's settings (the contact form stays hidden until then).
+
+- Products and prices: `storefront/lib/products.ts`
+- Logo and product art: `storefront/components/Brand.tsx`, `ProductArt.tsx`
+- Do not add reviews, ratings, lab-test or guarantee claims unless they are real and on file.
 
 ## Run it locally
 

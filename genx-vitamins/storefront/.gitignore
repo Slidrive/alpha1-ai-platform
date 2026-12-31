@@ -4,3 +4,8 @@ node_modules
 .env*.local
 .DS_Store
 next-env.d.ts
+
+# The repo root ignores every lib/ folder (a Python rule). This one is real source code.
+!lib/
+!lib/**
+*.tsbuildinfo

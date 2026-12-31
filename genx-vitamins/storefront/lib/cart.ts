@@ -1,0 +1,85 @@
+import {
+  FREE_SHIPPING_AT,
+  canSubscribe,
+  getProduct,
+  subscriptionPrice,
+  type Product,
+} from "./products";
+
+export type CartLine = { handle: string; size?: string; subscription: boolean; quantity: number };
+
+const KEY = "genx-cart-v2";
+const MAX_QTY = 20;
+
+export const lineKey = (l: Omit<CartLine, "quantity">) =>
+  `${l.handle}|${l.size ?? ""}|${l.subscription ? "sub" : "once"}`;
+
+/** Drops anything malformed, discontinued, or missing a required size. */
+function clean(raw: unknown): CartLine[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((l): CartLine[] => {
+    const p = typeof l?.handle === "string" ? getProduct(l.handle) : undefined;
+    const quantity = Math.min(MAX_QTY, Math.floor(Number(l?.quantity)));
+    if (!p || !(quantity >= 1)) return [];
+    if (p.sizes && !p.sizes.includes(l.size)) return [];
+    return [
+      {
+        handle: p.handle,
+        size: p.sizes ? l.size : undefined,
+        subscription: Boolean(l.subscription) && canSubscribe(p),
+        quantity,
+      },
+    ];
+  });
+}
+
+export function readCart(): CartLine[] {
+  if (typeof window === "undefined") return [];
+  try {
+    return clean(JSON.parse(window.localStorage.getItem(KEY) ?? "[]"));
+  } catch {
+    return [];
+  }
+}
+
+/** Returns false when the browser refuses to store the cart (private mode, storage full). */
+function writeCart(lines: CartLine[]): boolean {
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(lines));
+  } catch {
+    return false;
+  }
+  window.dispatchEvent(new Event("genx-cart-changed"));
+  return true;
+}
+
+export function addToCart(item: Omit<CartLine, "quantity">, quantity = 1): boolean {
+  const lines = readCart();
+  const hit = lines.find((l) => lineKey(l) === lineKey(item));
+  if (hit) hit.quantity = Math.min(MAX_QTY, hit.quantity + quantity);
+  else lines.push({ ...item, quantity });
+  return writeCart(clean(lines));
+}
+
+export const updateQuantity = (key: string, quantity: number) =>
+  writeCart(clean(readCart().map((l) => (lineKey(l) === key ? { ...l, quantity } : l))));
+
+export const removeFromCart = (key: string) =>
+  writeCart(readCart().filter((l) => lineKey(l) !== key));
+
+export function cartTotals(lines: CartLine[]) {
+  const detailed = lines.flatMap((line) => {
+    const product: Product | undefined = getProduct(line.handle);
+    if (!product) return [];
+    const unit = line.subscription ? subscriptionPrice(product) : product.price;
+    return [{ line, product, unit, lineTotal: Math.round(unit * line.quantity * 100) / 100 }];
+  });
+  const subtotal = Math.round(detailed.reduce((n, d) => n + d.lineTotal, 0) * 100) / 100;
+  return {
+    detailed,
+    subtotal,
+    count: detailed.reduce((n, d) => n + d.line.quantity, 0),
+    freeShipping: subtotal >= FREE_SHIPPING_AT,
+    toFreeShipping: Math.max(0, Math.round((FREE_SHIPPING_AT - subtotal) * 100) / 100),
+  };
+}

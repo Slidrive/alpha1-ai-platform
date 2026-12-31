@@ -3,6 +3,14 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { readCart } from "@/lib/cart";
+import { CATEGORIES } from "@/lib/products";
+import { Wordmark, XMark } from "./Brand";
+
+const LINKS = [
+  ...CATEGORIES.map((c) => ({ label: c as string, href: `/shop?category=${encodeURIComponent(c)}` })),
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
+];
 
 export default function Nav() {
   const [count, setCount] = useState(0);
@@ -20,63 +28,36 @@ export default function Nav() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-mist bg-bone/90 backdrop-blur">
-      <div className="container-x flex items-center justify-between py-4">
-        <Link href="/" className="flex items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-ink text-lime font-display font-bold">
-            GX
-          </span>
-          <span className="font-display text-lg font-bold tracking-tightest">
-            Gen&nbsp;X Vitamins
-          </span>
+    <header className="sticky top-0 z-40 bg-ink/95 backdrop-blur">
+      <div className="container-x flex h-[72px] items-center justify-between gap-4">
+        <Link href="/" className="flex items-center gap-2.5" aria-label="Gen X Vitamins home" onClick={() => setOpen(false)}>
+          <XMark className="h-10 w-auto" />
+          <Wordmark className="text-xl sm:text-2xl" />
         </Link>
-        <nav className="hidden items-center gap-8 md:flex">
-          <Link href="/shop" className="text-sm font-semibold hover:text-blood">
-            Shop
-          </Link>
-          <Link href="/shop?category=Daily+Defense" className="text-sm font-semibold hover:text-blood">
-            Daily Defense
-          </Link>
-          <Link href="/shop?category=Performance+Fuel" className="text-sm font-semibold hover:text-blood">
-            Performance
-          </Link>
-          <Link href="/about" className="text-sm font-semibold hover:text-blood">
-            About
-          </Link>
-          <Link href="/contact" className="text-sm font-semibold hover:text-blood">
-            Contact
-          </Link>
+        <nav className="hidden items-center gap-7 lg:flex" aria-label="Main">
+          {LINKS.map((l) => (
+            <Link key={l.label} href={l.href} className="font-semibold text-silver hover:text-lime">{l.label}</Link>
+          ))}
         </nav>
-        <div className="flex items-center gap-3">
-          <Link
-            href="/cart"
-            className="relative inline-flex items-center gap-2 rounded-full border border-ink px-4 py-2 text-sm font-bold hover:bg-ink hover:text-bone"
-          >
-            Cart
-            <span className="grid h-5 min-w-[1.25rem] place-items-center rounded-full bg-lime px-1 text-xs font-black text-ink">
-              {count}
-            </span>
+        <div className="flex items-center gap-2">
+          <Link href="/cart" className="btn btn-line !px-4 !py-2" aria-label={`Cart, ${count} items`}>
+            Cart {count > 0 && <span className="rounded bg-lime px-1.5 text-sm font-bold text-ink">{count}</span>}
           </Link>
-          <button
-            type="button"
-            className="md:hidden rounded-full border border-ink p-2"
-            onClick={() => setOpen((o) => !o)}
-            aria-label="Menu"
-          >
-            <span className="block h-0.5 w-5 bg-ink" />
-            <span className="mt-1 block h-0.5 w-5 bg-ink" />
-            <span className="mt-1 block h-0.5 w-5 bg-ink" />
+          <button type="button" className="grid h-11 w-11 place-items-center lg:hidden" onClick={() => setOpen((o) => !o)}
+            aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open}>
+            <svg viewBox="0 0 24 24" className="h-7 w-7" stroke="currentColor" strokeWidth="2.5">
+              {open ? <path d="M5 5l14 14M19 5L5 19" /> : <path d="M3 6h18M3 12h18M3 18h18" />}
+            </svg>
           </button>
         </div>
       </div>
+      <div className="edge" />
       {open && (
-        <div className="border-t border-mist bg-bone md:hidden">
-          <div className="container-x flex flex-col gap-3 py-4 text-sm font-semibold">
-            <Link href="/shop" onClick={() => setOpen(false)}>Shop</Link>
-            <Link href="/about" onClick={() => setOpen(false)}>About</Link>
-            <Link href="/contact" onClick={() => setOpen(false)}>Contact</Link>
-          </div>
-        </div>
+        <nav className="container-x flex flex-col pb-4 pt-2 lg:hidden" aria-label="Mobile">
+          {LINKS.map((l) => (
+            <Link key={l.label} href={l.href} onClick={() => setOpen(false)} className="py-3 text-lg font-semibold">{l.label}</Link>
+          ))}
+        </nav>
       )}
     </header>
   );

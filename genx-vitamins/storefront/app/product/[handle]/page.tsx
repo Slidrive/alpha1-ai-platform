@@ -1,199 +1,61 @@
-import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import Link from "next/link";
-import AdReel from "@/components/AdReel";
+import { notFound } from "next/navigation";
 import AddToCart from "@/components/AddToCart";
+import ProductArt from "@/components/ProductArt";
 import ProductCard from "@/components/ProductCard";
 import { PRODUCTS, getProduct } from "@/lib/products";
 
-export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ handle: p.handle }));
-}
-
 type Props = { params: Promise<{ handle: string }> };
 
-export default async function ProductPage({ params }: Props) {
-  const { handle } = await params;
-  const product = getProduct(handle);
-  if (!product) notFound();
+export const generateStaticParams = () => PRODUCTS.map((p) => ({ handle: p.handle }));
 
-  const related = PRODUCTS.filter(
-    (p) => p.category === product.category && p.handle !== product.handle,
-  ).slice(0, 3);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const p = getProduct((await params).handle);
+  return p ? { title: p.title, description: p.tagline } : {};
+}
+
+export default async function ProductPage({ params }: Props) {
+  const product = getProduct((await params).handle);
+  if (!product) notFound();
+  const related = PRODUCTS.filter((p) => p.category === product.category && p !== product).slice(0, 3);
 
   return (
     <>
-      {/* Product ad reel */}
-      <section className="container-x pt-6">
-        <AdReel
-          variant="product"
-          product={product}
-          eyebrow={product.category}
-          copyFrames={[product.title.toUpperCase(), product.tagline]}
-          subhead={product.description}
-          cta={{ label: `Buy — $${product.price}`, href: `#buy` }}
-          marquee={product.stack}
-        />
-      </section>
-
-      {/* Buy box + details */}
-      <section id="buy" className="container-x mt-16 grid gap-12 md:grid-cols-2">
+      <section className="container-x grid gap-10 pt-10 md:grid-cols-2">
         <div>
-          <div
-            className="aspect-square overflow-hidden rounded-3xl"
-            style={{ background: product.bottleHue }}
-          >
-            <div className="grid h-full place-items-center">
-              <svg viewBox="0 0 200 320" className="h-5/6 w-auto drop-shadow-2xl">
-                <rect x="62" y="18" width="76" height="40" rx="6" fill={product.accentHex} />
-                <rect x="70" y="58" width="60" height="18" fill={product.bottleHue} />
-                <rect x="40" y="76" width="120" height="228" rx="16" fill={product.bottleHue} />
-                <rect x="40" y="130" width="120" height="118" fill={product.accentHex} />
-                <text
-                  x="100"
-                  y="160"
-                  textAnchor="middle"
-                  fontFamily="Space Grotesk, Inter, sans-serif"
-                  fontWeight="800"
-                  fontSize="14"
-                  fill="#0E0E10"
-                  letterSpacing="2"
-                >
-                  GEN X
-                </text>
-                <text
-                  x="100"
-                  y="188"
-                  textAnchor="middle"
-                  fontFamily="Space Grotesk, Inter, sans-serif"
-                  fontWeight="900"
-                  fontSize="20"
-                  fill="#0E0E10"
-                >
-                  {product.title.toUpperCase()}
-                </text>
-                <line x1="60" y1="198" x2="140" y2="198" stroke="#0E0E10" strokeWidth="1.5" />
-                <text
-                  x="100"
-                  y="220"
-                  textAnchor="middle"
-                  fontFamily="Inter, sans-serif"
-                  fontWeight="700"
-                  fontSize="9"
-                  fill="#0E0E10"
-                  letterSpacing="2"
-                >
-                  {product.servings} SERVINGS
-                </text>
-              </svg>
-            </div>
-          </div>
+          <div className="stage aspect-square"><ProductArt product={product} className="h-[90%] w-auto" /></div>
+          <p className="mt-2 text-sm text-steel">Concept image. The final product may look different.</p>
         </div>
-
         <div>
-          <div className="chip bg-ink text-lime">{product.category}</div>
-          <h1 className="mt-3 font-display text-5xl font-black tracking-tightest">
-            {product.title}
-          </h1>
-          <p className="mt-2 text-lg text-ash">{product.tagline}</p>
-          <p className="mt-6 text-base text-ink/80">{product.description}</p>
-
-          <div className="my-8 grid grid-cols-3 gap-3 rounded-2xl bg-mist/60 p-4 text-sm">
-            <div>
-              <div className="text-[10px] font-bold uppercase tracking-widest text-ash/70">
-                Servings
-              </div>
-              <div className="font-display text-xl font-black">{product.servings}</div>
-            </div>
-            <div>
-              <div className="text-[10px] font-bold uppercase tracking-widest text-ash/70">
-                Dose
-              </div>
-              <div className="font-semibold">{product.dose}</div>
-            </div>
-            <div>
-              <div className="text-[10px] font-bold uppercase tracking-widest text-ash/70">
-                Form
-              </div>
-              <div className="font-semibold">
-                {product.dose.includes("scoop") ? "Powder" : "Capsule"}
-              </div>
-            </div>
-          </div>
-
+          <Link href={`/shop?category=${encodeURIComponent(product.category)}`} className="link">{product.category}</Link>
+          <h1 className="mt-2 font-display text-5xl font-bold">{product.title}</h1>
+          <p className="mt-4 text-xl">{product.tagline}</p>
+          <ul className="mb-8 mt-5 flex flex-wrap gap-x-6 gap-y-1 font-semibold text-lime">
+            {product.highlights.map((h) => <li key={h}>{h}</li>)}
+          </ul>
           <AddToCart product={product} />
-
-          {/* Stack */}
-          <div className="mt-10">
-            <div className="chip bg-lime text-ink">What's in it</div>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {product.stack.map((s) => (
-                <li
-                  key={s}
-                  className="rounded-full border border-ink/20 bg-white px-3 py-1 text-sm"
-                >
-                  {s}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Facts */}
-          <div className="mt-10">
-            <div className="chip bg-ink text-lime">Supplement facts</div>
-            <div className="mt-3 overflow-hidden rounded-2xl border border-ink">
-              <table className="w-full text-sm">
-                <thead className="bg-ink text-bone">
-                  <tr>
-                    <th className="px-4 py-2 text-left font-bold uppercase tracking-widest">
-                      Ingredient
-                    </th>
-                    <th className="px-4 py-2 text-right font-bold uppercase tracking-widest">
-                      Amount
-                    </th>
-                    <th className="px-4 py-2 text-right font-bold uppercase tracking-widest">
-                      %DV
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {product.nutritionFacts.map((f) => (
-                    <tr key={f.name} className="border-t border-mist">
-                      <td className="px-4 py-2 font-semibold">{f.name}</td>
-                      <td className="px-4 py-2 text-right">{f.amount}</td>
-                      <td className="px-4 py-2 text-right">{f.dv}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {product.warning && (
-              <p className="mt-4 rounded-xl bg-blood/10 p-4 text-sm text-ink">
-                <strong className="font-bold text-blood">Heads up: </strong>
-                {product.warning}
+          {product.category === "Supplements" && (
+            <div className="mt-8 bg-white p-5 text-black">
+              <h2 className="border-b-8 border-black pb-1 font-display text-2xl font-bold !text-black">Supplement Facts</h2>
+              <p className="pt-3">
+                The full panel from the manufacturer goes here before this product goes on sale: serving size, every
+                ingredient, every amount.
               </p>
-            )}
-          </div>
+              <p className="pt-3 text-sm">
+                Talk to your doctor before starting a supplement, especially if you take medication, have a health
+                condition, or are pregnant or nursing.
+              </p>
+            </div>
+          )}
         </div>
       </section>
-
-      {related.length > 0 && (
-        <section className="container-x mt-24">
-          <div className="chip bg-ink text-lime">Goes well with</div>
-          <h2 className="mt-3 font-display text-3xl font-black tracking-tightest">
-            Pairs well with {product.title}
-          </h2>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((p) => (
-              <ProductCard key={p.handle} product={p} />
-            ))}
-          </div>
-          <div className="mt-6 text-sm">
-            <Link href="/shop" className="font-bold hover:text-blood">
-              See the full stack →
-            </Link>
-          </div>
-        </section>
-      )}
+      <section className="container-x pt-20">
+        <h2 className="font-display text-3xl font-bold">More {product.category.toLowerCase()}</h2>
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {related.map((p) => <ProductCard key={p.handle} product={p} />)}
+        </div>
+      </section>
     </>
   );
 }
