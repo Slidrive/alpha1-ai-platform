@@ -25,7 +25,7 @@ export default function AboutPage() {
         <p className="mt-3">Every ingredient and amount is posted before you buy. No proprietary blends. If you want monthly delivery, you can stop it without talking to anyone.</p>
         <h2 className="mt-12 font-display text-3xl font-bold">Why “Gen X”?</h2>
         <p className="mt-3">Because the wellness industry spent a decade ignoring us, then showed up with pastel pink and “your journey.” We don&apos;t want a journey. We want a protein shake that doesn&apos;t taste like cake, and a company that remembers the Cold War.</p>
-        <p className="mt-3">Welcome home.</p>
+        <p className="mt-3">Gen X is our name and our attitude, not an age limit. Whatever year you were born, you&apos;re welcome here.</p>
         <Link href="/shop" className="btn btn-lime mt-8">Shop everything</Link>
       </div>
       <div className="stage hidden min-h-[420px] self-start lg:grid"><XMark className="w-3/4" /></div>

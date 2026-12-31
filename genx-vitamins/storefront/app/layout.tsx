@@ -12,7 +12,7 @@ import Footer from "@/components/Footer";
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: { default: "Gen X Vitamins: supplements that earn their keep", template: "%s | Gen X Vitamins" },
-  description: "Supplements, apparel and gear for people over 40 who read the label.",
+  description: "Supplements, apparel and gear for people who read the label.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

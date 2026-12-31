@@ -70,6 +70,7 @@ Plus card fees of 2.9% + 30¢ per online sale (Stripe).
 - Direct. No wellness jargon.
 - Skeptical. Gen X grew up being lied to.
 - Specific. "27g protein" not "amazing nutrition."
+- For anybody. Never set an age range in copy ("over 40", "45+").
 - Self-aware. Knows it's an ad and doesn't pretend otherwise.
 - No pastel pink. No "your journey." No emojis.
 

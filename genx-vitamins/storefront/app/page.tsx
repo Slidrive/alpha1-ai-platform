@@ -27,7 +27,7 @@ export default function HomePage() {
           <div>
             <h1 className="font-display text-[2.6rem] font-bold sm:text-6xl">Supplements that earn their keep.</h1>
             <p className="mt-5 max-w-lg text-xl text-steel">
-              Vitamins, protein, apparel and gear for people over 40 who read the label before they buy the bottle.
+              Vitamins, protein, apparel and gear for people who read the label before they buy the bottle.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/shop" className="btn btn-lime text-lg">Shop everything</Link>
