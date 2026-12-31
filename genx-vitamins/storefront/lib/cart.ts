@@ -1,5 +1,6 @@
 import {
   FREE_SHIPPING_AT,
+  SHIPPING_FLAT,
   canSubscribe,
   getProduct,
   subscriptionPrice,
@@ -15,7 +16,7 @@ export const lineKey = (l: Omit<CartLine, "quantity">) =>
   `${l.handle}|${l.size ?? ""}|${l.subscription ? "sub" : "once"}`;
 
 /** Drops anything malformed, discontinued, or missing a required size. */
-function clean(raw: unknown): CartLine[] {
+export function clean(raw: unknown): CartLine[] {
   if (!Array.isArray(raw)) return [];
   return raw.flatMap((l): CartLine[] => {
     const p = typeof l?.handle === "string" ? getProduct(l.handle) : undefined;
@@ -53,6 +54,8 @@ function writeCart(lines: CartLine[]): boolean {
   return true;
 }
 
+export const clearCart = () => writeCart([]);
+
 export function addToCart(item: Omit<CartLine, "quantity">, quantity = 1): boolean {
   const lines = readCart();
   const hit = lines.find((l) => lineKey(l) === lineKey(item));
@@ -75,11 +78,34 @@ export function cartTotals(lines: CartLine[]) {
     return [{ line, product, unit, lineTotal: Math.round(unit * line.quantity * 100) / 100 }];
   });
   const subtotal = Math.round(detailed.reduce((n, d) => n + d.lineTotal, 0) * 100) / 100;
+  const freeShipping = subtotal >= FREE_SHIPPING_AT;
+  const shipping = freeShipping || !detailed.length ? 0 : SHIPPING_FLAT;
   return {
     detailed,
     subtotal,
     count: detailed.reduce((n, d) => n + d.line.quantity, 0),
-    freeShipping: subtotal >= FREE_SHIPPING_AT,
+    freeShipping,
+    shipping,
+    total: Math.round((subtotal + shipping) * 100) / 100,
     toFreeShipping: Math.max(0, Math.round((FREE_SHIPPING_AT - subtotal) * 100) / 100),
   };
+}
+
+const STARTED = "genx-checkout-started";
+
+/** Remembers that this browser left for checkout, so the order page empties only that cart. */
+export function markCheckoutStarted() {
+  try {
+    window.localStorage.setItem(STARTED, "1");
+  } catch {}
+}
+
+export function clearCartAfterCheckout() {
+  try {
+    if (!window.localStorage.getItem(STARTED)) return;
+    window.localStorage.removeItem(STARTED);
+  } catch {
+    return;
+  }
+  clearCart();
 }

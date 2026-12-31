@@ -17,9 +17,16 @@ genx-vitamins/
 **Working:** home, shop with category filter, 10 product pages, cart, about, contact. New branding: blue-to-lime X,
 silver edges, G badge, black carbon. The logo animation plays once on the home page.
 
-**Not built yet:** payment, monthly billing, order emails, supplier connection. The cart says "Checkout opens soon".
+**Checkout:** built, off by default. With nothing set, the cart says "Checkout opens soon".
+- Practice orders: set `CHECKOUT_TEST_MODE=1`. No card, no charge, nothing ships.
+- Real payments: Stripe's hosted page. Set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and `NEXT_PUBLIC_SITE_URL`.
+  Checked against a stand-in for Stripe only. Place a Stripe test-mode order on the real site before using live keys.
+- Orders are saved as files in `ORDERS_DIR`. The host needs a disk that survives restarts (a VPS works, Cloudflare Pages does not).
 
-**Before selling:** real product photos, the manufacturer's Supplement Facts panel on each supplement page, and
+**Not built yet:** sending orders to the supplier, monthly billing, order emails, refunds from the site (use the Stripe dashboard).
+Live checkout refuses monthly items, and any supplement until `factsPosted: true` is set in `lib/products.ts`.
+
+**Before selling:** real shipping price (`SHIPPING_FLAT` is a placeholder), sales tax, returns and privacy pages, real product photos, the manufacturer's Supplement Facts panel on each supplement page, and
 `NEXT_PUBLIC_CONTACT_EMAIL` set in the host's settings (the contact form stays hidden until then).
 
 - Products and prices: `storefront/lib/products.ts`
@@ -53,7 +60,7 @@ npm run build
 | Resend (email, free tier) | $0-20 |
 | **Total fixed** | **~$25-45** |
 
-Plus Square 2.6% + 10¢ per sale — no platform tax, no 2% penalty.
+Plus card fees of 2.9% + 30¢ per online sale (Stripe).
 
 **Shopify equivalent:** ~$500-1,000/mo loaded (plan + Payments + apps).
 **Monthly savings at 500 orders:** ~$1,800+.
@@ -71,7 +78,7 @@ Plus Square 2.6% + 10¢ per sale — no platform tax, no 2% penalty.
 | You say | I do |
 |---|---|
 | "Stand up Medusa backend" | Install Medusa in `backend/`, wire the 12 products, configure Postgres |
-| "Wire Square checkout" | Replace the cart alert with real Square Web Payments SDK + order creation |
-| "Build subscriptions" | Native 30-day subscription with Square Card-on-File |
+| "Connect the supplier" | Send each paid order to Supliful through its API |
+| "Build subscriptions" | 30-day billing through Stripe, with self-serve cancel |
 | "Deploy it" | Cloudflare Pages for storefront, Railway for Medusa, custom domain cutover |
 | "Write the escape story" | First 3 posts of the "Escape from Shopify" content series — audience bait |

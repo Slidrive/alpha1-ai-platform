@@ -17,10 +17,15 @@ export type Product = {
   label: string;
   highlights: string[];
   sizes?: string[];
+  /** Set to true only once the manufacturer's Supplement Facts panel is on the product page.
+   *  Live checkout refuses any supplement without it. */
+  factsPosted?: boolean;
 };
 
 export const CATEGORIES: Category[] = ["Supplements", "Apparel", "Bottles & Gear"];
 export const FREE_SHIPPING_AT = 60;
+/** US dollars, charged on orders under FREE_SHIPPING_AT. PLACEHOLDER: set from the suppliers' real shipping prices. */
+export const SHIPPING_FLAT = 6.95;
 export const SUBSCRIBE_DISCOUNT = 0.2;
 
 const SIZES = ["S", "M", "L", "XL", "2XL"];
@@ -141,4 +146,10 @@ export const getProductsByCategory = (c: Category) => PRODUCTS.filter((p) => p.c
 export const canSubscribe = (p: Product) => p.category === "Supplements";
 export const subscriptionPrice = (p: Product) =>
   Math.round(p.price * (1 - SUBSCRIBE_DISCOUNT) * 100) / 100;
+/** Why a cart line can't be bought for real yet, or null when it can. Test mode ignores this. */
+export function notOnSale(p: Product, subscription: boolean): string | null {
+  if (p.category === "Supplements" && !p.factsPosted) return "Not on sale until its Supplement Facts are posted.";
+  if (subscription) return "Monthly delivery isn't open yet. Choose one time instead.";
+  return null;
+}
 export const money = (n: number) => (Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`);
