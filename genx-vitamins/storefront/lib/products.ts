@@ -9,6 +9,10 @@ export type Product = {
   /** US dollars, one-time purchase */
   price: number;
   art: ArtKind;
+  /** Bottle picture in public/, used instead of the drawing */
+  photo?: string;
+  /** Women's line, shown with pink accents */
+  womens?: boolean;
   /** Short name printed on the drawn label */
   label: string;
   highlights: string[];
@@ -30,6 +34,19 @@ export const PRODUCTS: Product[] = [
     price: 29,
     art: "bottle",
     label: "DAILY CORE MULTI",
+    photo: "/products/daily.webp",
+    highlights: ["Vitamins", "Minerals"],
+  },
+  {
+    handle: "womens-daily-multi",
+    title: "Women's Daily Multi",
+    tagline: "Essential vitamins and minerals in a daily formula for women.*",
+    category: "Supplements",
+    price: 29,
+    art: "bottle",
+    label: "WOMEN'S DAILY",
+    photo: "/products/women.webp",
+    womens: true,
     highlights: ["Vitamins", "Minerals"],
   },
   {
@@ -40,6 +57,7 @@ export const PRODUCTS: Product[] = [
     price: 39,
     art: "bottle",
     label: "RECOVERY STACK",
+    photo: "/products/recovery.webp",
     highlights: ["Magnesium", "Omega-3", "Electrolytes"],
   },
   {
@@ -50,6 +68,7 @@ export const PRODUCTS: Product[] = [
     price: 34,
     art: "bottle",
     label: "JOINT SUPPORT",
+    photo: "/products/joint.webp",
     highlights: ["Collagen", "Glucosamine", "Vitamin D3"],
   },
   {

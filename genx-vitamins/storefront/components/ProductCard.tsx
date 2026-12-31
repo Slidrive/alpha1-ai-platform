@@ -5,7 +5,7 @@ import ProductArt from "./ProductArt";
 export default function ProductCard({ product }: { product: Product }) {
   return (
     <Link href={`/product/${product.handle}`} className="card group flex flex-col">
-      <div className="stage aspect-square">
+      <div className={`stage aspect-square ${product.womens ? "stage-pink" : ""}`}>
         <ProductArt product={product} className="h-[86%] w-auto transition duration-300 group-hover:scale-105" />
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5">
@@ -14,7 +14,7 @@ export default function ProductCard({ product }: { product: Product }) {
         <div className="mt-auto flex items-baseline justify-between pt-3">
           <span className="font-display text-2xl font-bold">{money(product.price)}</span>
           {canSubscribe(product) && (
-            <span className="text-sm font-semibold text-lime">{money(subscriptionPrice(product))} monthly</span>
+            <span className={`text-sm font-semibold ${product.womens ? "text-pink" : "text-lime"}`}>{money(subscriptionPrice(product))} monthly</span>
           )}
           {product.sizes && <span className="text-sm text-steel">{product.sizes[0]} to {product.sizes.at(-1)}</span>}
         </div>

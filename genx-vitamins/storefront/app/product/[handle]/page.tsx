@@ -24,14 +24,14 @@ export default async function ProductPage({ params }: Props) {
     <>
       <section className="container-x grid gap-10 pt-10 md:grid-cols-2">
         <div>
-          <div className="stage aspect-square"><ProductArt product={product} className="h-[90%] w-auto" /></div>
+          <div className={`stage aspect-square ${product.womens ? "stage-pink" : ""}`}><ProductArt product={product} className="h-[90%] w-auto" /></div>
           <p className="mt-2 text-sm text-steel">Concept image. The final product may look different.</p>
         </div>
         <div>
           <Link href={`/shop?category=${encodeURIComponent(product.category)}`} className="link">{product.category}</Link>
           <h1 className="mt-2 font-display text-5xl font-bold">{product.title}</h1>
           <p className="mt-4 text-xl">{product.tagline}</p>
-          <ul className="mb-8 mt-5 flex flex-wrap gap-x-6 gap-y-1 font-semibold text-lime">
+          <ul className={`mb-8 mt-5 flex flex-wrap gap-x-6 gap-y-1 font-semibold ${product.womens ? "text-pink" : "text-lime"}`}>
             {product.highlights.map((h) => <li key={h}>{h}</li>)}
           </ul>
           <AddToCart product={product} />

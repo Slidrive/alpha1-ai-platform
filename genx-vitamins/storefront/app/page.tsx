@@ -2,10 +2,10 @@ import Link from "next/link";
 import LogoReveal from "@/components/LogoReveal";
 import ProductArt from "@/components/ProductArt";
 import ProductCard from "@/components/ProductCard";
-import { CATEGORIES, getProductsByCategory } from "@/lib/products";
+import { CATEGORIES, getProduct, getProductsByCategory } from "@/lib/products";
 
 const BLURB = {
-  Supplements: "A daily multi, recovery, joints and whey protein.",
+  Supplements: "Daily multis, recovery, joints and whey protein.",
   Apparel: "Tee, hoodie and joggers with the new X.",
   "Bottles & Gear": "Insulated bottle and a leak-proof shaker.",
 };
@@ -17,6 +17,8 @@ const PROMISES = [
 ];
 
 export default function HomePage() {
+  const womens = getProduct("womens-daily-multi")!;
+
   return (
     <>
       <section className="overflow-hidden">
@@ -42,7 +44,20 @@ export default function HomePage() {
           <Link href="/shop?category=Supplements" className="link">See all supplements</Link>
         </div>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {getProductsByCategory("Supplements").map((p) => <ProductCard key={p.handle} product={p} />)}
+          {getProductsByCategory("Supplements").filter((p) => !p.womens).map((p) => <ProductCard key={p.handle} product={p} />)}
+        </div>
+      </section>
+
+      <section className="container-x pt-24">
+        <div className="card grid items-center md:grid-cols-2">
+          <div className="stage stage-pink h-[380px] sm:h-[480px]">
+            <ProductArt product={womens} className="h-[340px] w-auto sm:h-[430px]" />
+          </div>
+          <div className="p-7 sm:p-12">
+            <h2 className="font-display text-4xl font-bold sm:text-5xl">The women&apos;s line. Same X, in pink.</h2>
+            <p className="mt-4 text-xl text-steel">It starts with a daily multivitamin. The same rules apply: whole label, no mystery blends.</p>
+            <Link href={`/product/${womens.handle}`} className="btn btn-pink mt-7 text-lg">See {womens.title}</Link>
+          </div>
         </div>
       </section>
 

@@ -115,6 +115,13 @@ function Shape({ p }: { p: Product }) {
 }
 
 export default function ProductArt({ product, className = "" }: { product: Product; className?: string }) {
+  if (product.photo) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={product.photo} alt={`${product.title}, concept image`} width={536} height={1000}
+        className={`object-contain drop-shadow-2xl ${className}`} />
+    );
+  }
   return (
     <svg viewBox="0 0 300 370" className={className} role="img" aria-label={`${product.title}, concept image`}>
       <ellipse cx="150" cy="346" rx="96" ry="10" fill="#000" opacity=".55" />

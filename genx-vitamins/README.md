@@ -14,7 +14,7 @@ genx-vitamins/
 
 ## Status
 
-**Working:** home, shop with category filter, 9 product pages, cart, about, contact. New branding: blue-to-lime X,
+**Working:** home, shop with category filter, 10 product pages, cart, about, contact. New branding: blue-to-lime X,
 silver edges, G badge, black carbon. The logo animation plays once on the home page.
 
 **Not built yet:** payment, monthly billing, order emails, supplier connection. The cart says "Checkout opens soon".
