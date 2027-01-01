@@ -17,4 +17,5 @@ export function middleware(req: NextRequest) {
   if (process.env.SITE_PUBLIC !== "1") res.headers.set("X-Robots-Tag", "noindex, nofollow");
   return res;
 }
-export const config = { matcher: "/((?!_next/static|_next/image).*)" };
+// Logo files stay open: iPhones don't send the password when they load a video.
+export const config = { matcher: "/((?!_next/static|_next/image|brand/).*)" };
