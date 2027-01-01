@@ -67,10 +67,10 @@ export function XMark({ className }: { className?: string }) {
   );
 }
 
-export function Wordmark({ className = "" }: { className?: string }) {
+export function Wordmark({ className = "", word = "VITAMINS" }: { className?: string; word?: "VITAMINS" | "FITNESS" | "" }) {
   return (
     <span className={`wordmark ${className}`}>
-      <span className="wordmark-cy">GEN&nbsp;X</span> <span className="wordmark-ag">VITAMINS</span>
+      <span className="wordmark-cy">GEN&nbsp;X</span>{word && <> <span className="wordmark-ag">{word}</span></>}
     </span>
   );
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { cartTotals, readCart, type CartLine } from "@/lib/cart";
+import type { Product } from "@/lib/products";
 
 const FIELDS = [
   { name: "email", label: "Email", type: "email", wide: true },
@@ -13,12 +14,12 @@ const FIELDS = [
   { name: "postalCode", label: "ZIP code", pattern: "\\d{5}(-\\d{4})?", inputMode: "numeric" as const },
 ];
 
-export default function TestCheckout() {
+export default function TestCheckout({ catalog }: { catalog: Product[] }) {
   const [lines, setLines] = useState<CartLine[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => setLines(readCart()), []);
-  const totals = cartTotals(lines ?? []);
+  const totals = cartTotals(lines ?? [], catalog);
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -29,7 +30,7 @@ export default function TestCheckout() {
       const res = await fetch("/api/checkout/test", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, lines }),
+        body: JSON.stringify({ ...form, lines, adult: form.adult === "on" }),
         signal: AbortSignal.timeout(30_000),
       });
       const data = await res.json().catch(() => ({}));
@@ -52,6 +53,7 @@ export default function TestCheckout() {
             {FIELDS.map(({ label, wide, ...f }) => (
               <label key={f.name} className={`font-semibold ${wide ? "col-span-2" : ""}`}>{label}<input required {...f} className="field mt-1" /></label>
             ))}
+            <label className="col-span-2 flex items-start gap-3"><input type="checkbox" name="adult" required className="mt-1 h-5 w-5 accent-lime" />I&apos;m 18 or older.</label>
             <button type="submit" disabled={busy} className="btn btn-lime col-span-2 text-lg">
               {busy ? "Placing order" : `Place practice order, $${totals.total.toFixed(2)}`}
             </button>

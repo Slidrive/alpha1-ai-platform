@@ -1,18 +1,23 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { readCart } from "@/lib/cart";
-import { CATEGORIES } from "@/lib/products";
 import { Wordmark, XMark } from "./Brand";
 
 const LINKS = [
-  ...CATEGORIES.map((c) => ({ label: c as string, href: `/shop?category=${encodeURIComponent(c)}` })),
+  { label: "Vitamins", href: "/vitamins" },
+  { label: "Shop", href: "/shop" },
+  { label: "Monthly plan", href: "/program" },
+  { label: "Fitness", href: "/fitness" },
+  { label: "Track order", href: "/track" },
   { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
 ];
 
 export default function Nav() {
+  const path = usePathname();
+  const word = path === "/" ? "" : path.startsWith("/fitness") ? "FITNESS" : "VITAMINS";
   const [count, setCount] = useState(0);
   const [open, setOpen] = useState(false);
 
@@ -30,13 +35,13 @@ export default function Nav() {
   return (
     <header className="sticky top-0 z-40 bg-ink/95 backdrop-blur">
       <div className="container-x flex h-[72px] items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2.5" aria-label="Gen X Vitamins home" onClick={() => setOpen(false)}>
+        <Link href="/" className="flex items-center gap-2.5" aria-label="Gen X front page" onClick={() => setOpen(false)}>
           <XMark className="h-10 w-auto" />
-          <Wordmark className="text-xl sm:text-2xl" />
+          <Wordmark word={word} className="text-xl sm:text-2xl" />
         </Link>
         <nav className="hidden items-center gap-7 lg:flex" aria-label="Main">
           {LINKS.map((l) => (
-            <Link key={l.label} href={l.href} className="font-semibold text-silver hover:text-lime">{l.label}</Link>
+            <Link key={l.label} href={l.href} aria-current={path === l.href ? "page" : undefined} className="font-semibold text-silver hover:text-lime aria-[current]:text-lime">{l.label}</Link>
           ))}
         </nav>
         <div className="flex items-center gap-2">

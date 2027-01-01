@@ -1,95 +1,50 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { Dumbbell } from "@/components/GymArt";
 import LogoReveal from "@/components/LogoReveal";
-import ProductArt from "@/components/ProductArt";
-import ProductCard from "@/components/ProductCard";
-import { CATEGORIES, getProduct, getProductsByCategory } from "@/lib/products";
 
-const BLURB = {
-  Supplements: "Daily multis, recovery, joints and whey protein.",
-  Apparel: "Tee, hoodie and joggers with the new X.",
-  "Bottles & Gear": "Insulated bottle and a leak-proof shaker.",
-};
+export const metadata: Metadata = { title: { absolute: "Gen X Vitamins and Fitness" } };
 
-const PROMISES = [
-  { h: "The whole label, up front", p: "You see every ingredient and amount before you pay. If the panel isn't posted, the product isn't on sale." },
-  { h: "No proprietary blends", p: "A blend with one combined weight tells you nothing. We won't sell one." },
-  { h: "Leave when you want", p: "Monthly delivery is optional and easy to cancel. No phone call, no pitch." },
-];
-
-export default function HomePage() {
-  const womens = getProduct("womens-daily-multi")!;
-
+export default function FrontPage() {
   return (
     <>
-      <section className="overflow-hidden">
-        <div className="container-x grid items-center gap-4 pb-12 lg:min-h-[640px] lg:grid-cols-[1fr_1.05fr] lg:py-6">
-          <LogoReveal className="mx-auto w-full max-w-[420px] lg:order-2 lg:max-w-none" />
-          <div>
-            <h1 className="font-display text-[2.6rem] font-bold sm:text-6xl">Supplements that earn their keep.</h1>
-            <p className="mt-5 max-w-lg text-xl text-steel">
-              Vitamins, protein, apparel and gear for people who read the label before they buy the bottle.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/shop" className="btn btn-lime text-lg">Shop everything</Link>
-              <Link href="/about" className="btn btn-line text-lg">Why Gen X?</Link>
-            </div>
-          </div>
-        </div>
+      <section className="doors">
+        <h1 className="doors-title font-display font-bold">Natural health and fitness, all in one place.</h1>
+        <div className="doors-logo"><LogoReveal className="w-full" /></div>
+        <Link href="/vitamins" className="door door-left">
+          <span className="door-art" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/products/daily.webp" alt="" width={536} height={1000} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/products/women.webp" alt="" width={536} height={1000} />
+          </span>
+          <span className="door-text">
+            <span className="block font-display text-3xl font-bold text-white xl:text-4xl">Gen X Vitamins</span>
+            <span className="mt-1 block text-lg">Supplements, clothes and gear.</span>
+            <span className="btn btn-lime mt-4">Shop vitamins</span>
+          </span>
+        </Link>
+        <Link href="/fitness" className="door door-right">
+          <span className="door-art" aria-hidden="true"><Dumbbell /></span>
+          <span className="door-text">
+            <span className="block font-display text-3xl font-bold text-white xl:text-4xl">Gen X Fitness</span>
+            <span className="mt-1 block text-lg">The online gym. Coming soon.</span>
+            <span className="btn btn-line mt-4">Take a peek</span>
+          </span>
+        </Link>
       </section>
       <div className="edge" />
-
-      <section className="container-x pt-20">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="font-display text-4xl font-bold sm:text-5xl">The supplement line</h2>
-          <Link href="/shop?category=Supplements" className="link">See all supplements</Link>
+      <section className="container-x grid gap-8 pt-20 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+        <div>
+          <h2 className="font-display text-4xl font-bold sm:text-5xl">Don&apos;t make a resolution. Make a plan.</h2>
+          <p className="mt-4 max-w-xl text-xl text-steel">Pick your products, pick one, three or six months, and see the whole price before you start.</p>
+          <Link href="/program" className="btn btn-lime mt-7 text-lg">See what it costs</Link>
         </div>
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {getProductsByCategory("Supplements").filter((p) => !p.womens).map((p) => <ProductCard key={p.handle} product={p} />)}
-        </div>
-      </section>
-
-      <section className="container-x pt-24">
-        <div className="card grid items-center md:grid-cols-2">
-          <div className="stage stage-pink h-[380px] sm:h-[480px]">
-            <ProductArt product={womens} className="h-[340px] w-auto sm:h-[430px]" />
-          </div>
-          <div className="p-7 sm:p-12">
-            <h2 className="font-display text-4xl font-bold sm:text-5xl">The women&apos;s line. Same X, in pink.</h2>
-            <p className="mt-4 text-xl text-steel">It starts with a daily multivitamin. The same rules apply: whole label, no mystery blends.</p>
-            <Link href={`/product/${womens.handle}`} className="btn btn-pink mt-7 text-lg">See {womens.title}</Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="carbon mt-24 py-20">
-        <div className="container-x grid gap-10 lg:grid-cols-[1fr_1.6fr]">
-          <h2 className="font-display text-4xl font-bold sm:text-5xl">You grew up being sold to. So did we.</h2>
-          <dl className="space-y-7">
-            {PROMISES.map((v) => (
-              <div key={v.h}>
-                <dt className="font-display text-2xl font-bold text-lime">{v.h}</dt>
-                <dd className="mt-1 max-w-xl text-lg">{v.p}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      <section className="container-x pt-20">
-        <h2 className="font-display text-4xl font-bold sm:text-5xl">Shop by category</h2>
-        <div className="mt-8 grid gap-5 md:grid-cols-3">
-          {CATEGORIES.map((c) => (
-            <Link key={c} href={`/shop?category=${encodeURIComponent(c)}`} className="card group">
-              <div className="stage h-64">
-                <ProductArt product={getProductsByCategory(c)[0]} className="h-60 w-auto transition duration-300 group-hover:scale-105" />
-              </div>
-              <div className="p-6">
-                <h3 className="font-display text-2xl font-bold">{c}</h3>
-                <p className="mt-1 text-steel">{BLURB[c]}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
+        <ul className="space-y-5 text-lg">
+          <li className="border-l-4 border-sky pl-4"><b className="text-white">Read the whole label first.</b> Every ingredient and amount is posted before a product goes on sale.</li>
+          <li className="border-l-4 border-sky pl-4"><b className="text-white">It ends when it ends.</b> When a program is over, we ask before starting another.</li>
+          <li className="border-l-4 border-sky pl-4"><b className="text-white">For anybody.</b> Gen X is the name and the attitude, not an age limit.</li>
+        </ul>
       </section>
     </>
   );

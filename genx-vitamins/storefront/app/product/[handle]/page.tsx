@@ -4,11 +4,12 @@ import { notFound } from "next/navigation";
 import AddToCart from "@/components/AddToCart";
 import ProductArt from "@/components/ProductArt";
 import ProductCard from "@/components/ProductCard";
-import { PRODUCTS, getProduct } from "@/lib/products";
+import { catalog } from "@/lib/catalog";
+import { getProduct } from "@/lib/products";
+
+export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ handle: string }> };
-
-export const generateStaticParams = () => PRODUCTS.map((p) => ({ handle: p.handle }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = getProduct((await params).handle);
@@ -16,9 +17,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProductPage({ params }: Props) {
-  const product = getProduct((await params).handle);
+  const list = catalog();
+  const product = getProduct((await params).handle, list);
   if (!product) notFound();
-  const related = PRODUCTS.filter((p) => p.category === product.category && p !== product).slice(0, 3);
+  const related = list.filter((p) => p.category === product.category && p !== product).slice(0, 3);
 
   return (
     <>
@@ -38,10 +40,23 @@ export default async function ProductPage({ params }: Props) {
           {product.category === "Supplements" && (
             <div className="mt-8 bg-white p-5 text-black">
               <h2 className="border-b-8 border-black pb-1 font-display text-2xl font-bold !text-black">Supplement Facts</h2>
-              <p className="pt-3">
-                The full panel from the manufacturer goes here before this product goes on sale: serving size, every
-                ingredient, every amount.
-              </p>
+              {product.facts ? (
+                <>
+                  <table className="w-full text-left">
+                    <tbody>{product.facts.split("\n").filter((l) => l.trim()).map((l, i) => (
+                      <tr key={i} className="border-b border-black/30">{l.split("|").map((c, n) => <td key={n} className={`py-1 ${n ? "text-right" : "font-semibold"}`}>{c.trim()}</td>)}</tr>
+                    ))}</tbody>
+                  </table>
+                  {product.otherIngredients && <p className="pt-3 text-sm"><b>Other ingredients and allergens:</b> {product.otherIngredients}</p>}
+                  {product.warnings && <p className="pt-3 text-sm"><b>Warnings:</b> {product.warnings}</p>}
+                  {product.madeIn && <p className="pt-3 text-sm"><b>Made in:</b> {product.madeIn}</p>}
+                </>
+              ) : (
+                <p className="pt-3">
+                  The full panel from the manufacturer goes here before this product goes on sale: serving size, every
+                  ingredient, every amount.
+                </p>
+              )}
               <p className="pt-3 text-sm">
                 Talk to your doctor before starting a supplement, especially if you take medication, have a health
                 condition, or are pregnant or nursing.

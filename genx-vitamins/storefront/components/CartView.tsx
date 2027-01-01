@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import ProductArt from "@/components/ProductArt";
 import { cartTotals, lineKey, markCheckoutStarted, readCart, removeFromCart, updateQuantity, type CartLine } from "@/lib/cart";
-import { money, notOnSale } from "@/lib/products";
+import { money, notOnSale, type Product } from "@/lib/products";
 import type { CheckoutMode } from "@/lib/checkout-mode";
 
-export default function CartView({ mode }: { mode: CheckoutMode }) {
+export default function CartView({ mode, catalog }: { mode: CheckoutMode; catalog: Product[] }) {
   const [busy, setBusy] = useState(false);
+  const [adult, setAdult] = useState(false);
   const [error, setError] = useState("");
   const [lines, setLines] = useState<CartLine[] | null>(null);
 
@@ -23,17 +24,18 @@ export default function CartView({ mode }: { mode: CheckoutMode }) {
     };
   }, []);
 
-  const totals = cartTotals(lines ?? []);
+  const totals = cartTotals(lines ?? [], catalog);
   const blocked = mode === "stripe-live" && totals.detailed.some((d) => notOnSale(d.product, d.line.subscription));
 
   const checkout = async () => {
+    if (!adult) return setError("Check the box to confirm you're 18 or older.");
     setBusy(true);
     setError("");
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lines }),
+        body: JSON.stringify({ lines, adult }),
         signal: AbortSignal.timeout(30_000),
       });
       const data = await res.json().catch(() => ({}));
@@ -113,7 +115,8 @@ export default function CartView({ mode }: { mode: CheckoutMode }) {
               </>
             ) : (
               <>
-                <button type="button" onClick={checkout} disabled={busy || blocked} className="btn btn-lime mt-6 w-full text-lg">
+                <label className="mt-5 flex items-start gap-3"><input type="checkbox" checked={adult} onChange={(e) => { setAdult(e.target.checked); setError(""); }} className="mt-1 h-5 w-5 accent-lime" />I&apos;m 18 or older.</label>
+                <button type="button" onClick={checkout} disabled={busy || blocked} className="btn btn-lime mt-4 w-full text-lg">
                   {busy ? "Opening checkout" : "Check out"}
                 </button>
                 <p className="mt-3 text-sm text-steel">
@@ -123,6 +126,7 @@ export default function CartView({ mode }: { mode: CheckoutMode }) {
                 </p>
               </>
             )}
+            {new Set(totals.detailed.map((d) => d.product.supplier)).size > 1 && <p className="mt-3 text-sm text-steel">These items come from different makers, so they&apos;ll arrive in separate packages.</p>}
             {error && <p role="alert" className="mt-3 text-sm text-amber">{error}</p>}
           </aside>
         </div>

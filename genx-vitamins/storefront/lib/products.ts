@@ -17,10 +17,18 @@ export type Product = {
   label: string;
   highlights: string[];
   sizes?: string[];
-  /** Set to true only once the manufacturer's Supplement Facts panel is on the product page.
-   *  Live checkout refuses any supplement without it. */
-  factsPosted?: boolean;
+  supplier: "supliful" | "printful";
+  goals: Goal[];
+  /** The rest comes from the owner area. Live checkout refuses anything that isn't live. */
+  live?: boolean;
+  facts?: string;
+  otherIngredients?: string;
+  warnings?: string;
+  madeIn?: string;
 };
+
+export type Goal = "Daily health" | "Strength" | "Recovery" | "Women's" | "Workout gear";
+export const GOALS: Goal[] = ["Daily health", "Strength", "Recovery", "Women's", "Workout gear"];
 
 export const CATEGORIES: Category[] = ["Supplements", "Apparel", "Bottles & Gear"];
 export const FREE_SHIPPING_AT = 60;
@@ -33,6 +41,8 @@ const SIZES = ["S", "M", "L", "XL", "2XL"];
 export const PRODUCTS: Product[] = [
   {
     handle: "daily-core-multi",
+    supplier: "supliful",
+    goals: ["Daily health"],
     title: "Daily Core Multi",
     tagline: "Essential vitamins and minerals to help fill everyday nutrition gaps.*",
     category: "Supplements",
@@ -44,6 +54,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     handle: "womens-daily-multi",
+    supplier: "supliful",
+    goals: ["Daily health", "Women's"],
     title: "Women's Daily Multi",
     tagline: "Essential vitamins and minerals in a daily formula for women.*",
     category: "Supplements",
@@ -56,6 +68,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     handle: "recovery-stack",
+    supplier: "supliful",
+    goals: ["Recovery"],
     title: "Recovery Stack",
     tagline: "Magnesium, omega-3 and electrolytes to support muscle recovery after training.*",
     category: "Supplements",
@@ -67,6 +81,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     handle: "joint-support",
+    supplier: "supliful",
+    goals: ["Recovery"],
     title: "Joint Support",
     tagline: "Collagen, glucosamine and vitamin D3 to support healthy joints.*",
     category: "Supplements",
@@ -78,6 +94,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     handle: "gen-x-whey-protein",
+    supplier: "supliful",
+    goals: ["Strength", "Recovery"],
     title: "Gen X Whey Protein",
     tagline: "20g+ protein per scoop to support lean muscle as part of a balanced diet.*",
     category: "Supplements",
@@ -88,6 +106,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     handle: "gen-x-performance-tee",
+    supplier: "printful",
+    goals: ["Workout gear"],
     title: "Gen X Performance Tee",
     tagline: "Moisture-wicking, relaxed fit, metallic Gen X logo.",
     category: "Apparel",
@@ -99,6 +119,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     handle: "gen-x-hoodie",
+    supplier: "printful",
+    goals: ["Workout gear"],
     title: "Gen X Hoodie",
     tagline: "Heavyweight fleece for warm-ups and cool-downs.",
     category: "Apparel",
@@ -110,6 +132,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     handle: "gen-x-joggers",
+    supplier: "printful",
+    goals: ["Workout gear"],
     title: "Gen X Joggers",
     tagline: "Tapered fit with room to move.",
     category: "Apparel",
@@ -121,6 +145,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     handle: "insulated-water-bottle",
+    supplier: "printful",
+    goals: ["Workout gear"],
     title: "Insulated Water Bottle",
     tagline: "32 oz stainless steel, keeps water cold all day.",
     category: "Bottles & Gear",
@@ -131,6 +157,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     handle: "gen-x-shaker",
+    supplier: "printful",
+    goals: ["Workout gear"],
     title: "Gen X Shaker",
     tagline: "Leak-proof shaker with mixing ball.",
     category: "Bottles & Gear",
@@ -141,14 +169,13 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
-export const getProduct = (handle: string) => PRODUCTS.find((p) => p.handle === handle);
-export const getProductsByCategory = (c: Category) => PRODUCTS.filter((p) => p.category === c);
+export const getProduct = (handle: string, list = PRODUCTS) => list.find((p) => p.handle === handle);
 export const canSubscribe = (p: Product) => p.category === "Supplements";
 export const subscriptionPrice = (p: Product) =>
   Math.round(p.price * (1 - SUBSCRIBE_DISCOUNT) * 100) / 100;
 /** Why a cart line can't be bought for real yet, or null when it can. Test mode ignores this. */
 export function notOnSale(p: Product, subscription: boolean): string | null {
-  if (p.category === "Supplements" && !p.factsPosted) return "Not on sale until its Supplement Facts are posted.";
+  if (!p.live) return p.category === "Supplements" && !p.facts ? "Not on sale until its Supplement Facts are posted." : "Not on sale yet.";
   if (subscription) return "Monthly delivery isn't open yet. Choose one time instead.";
   return null;
 }

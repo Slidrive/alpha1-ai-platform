@@ -11,8 +11,8 @@ import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  title: { default: "Gen X Vitamins: supplements that earn their keep", template: "%s | Gen X Vitamins" },
-  description: "Supplements, apparel and gear for people who read the label.",
+  title: { default: "Gen X Vitamins and Fitness", template: "%s | Gen X" },
+  description: "Natural health and fitness, all in one place.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -20,8 +20,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className="min-h-screen">
         <BrandDefs />
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-lime focus:p-3 focus:font-bold focus:text-ink">Skip to content</a>
         <Nav />
-        <main>{children}</main>
+        <main id="main">{children}</main>
         <Footer />
       </body>
     </html>

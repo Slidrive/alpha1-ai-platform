@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { CheckoutError, cents, failure, limit, pricedCart, readJson } from "@/lib/checkout";
+import { CheckoutError, adultOnly, cents, failure, limit, pricedCart, readJson } from "@/lib/checkout";
 import { checkoutMode } from "@/lib/checkout-mode";
 import { saveOrder } from "@/lib/orders";
+import { EMAIL } from "@/lib/text";
 
 /** Practice order: saved like a real one, never charged, never sent to a supplier. */
 export async function POST(req: Request) {
@@ -9,6 +10,7 @@ export async function POST(req: Request) {
     if (checkoutMode() !== "test") throw new CheckoutError("Practice checkout is off.", 404);
     limit(req);
     const body = await readJson(req);
+    adultOnly(body.adult);
     const cart = pricedCart(body.lines);
     const field = (k: string, label: string, ok = /^.{1,120}$/) => {
       const v = String(body[k] ?? "").trim();
@@ -16,7 +18,7 @@ export async function POST(req: Request) {
       return v;
     };
     const id = `practice_${randomUUID()}`;
-    await saveOrder({
+    saveOrder({
       id,
       kind: "practice",
       createdAt: new Date().toISOString(),
@@ -29,7 +31,7 @@ export async function POST(req: Request) {
       totalCents: cents(cart.total),
       customer: {
         name: field("name", "name"),
-        email: field("email", "email", /^[^\s@]{1,64}@[^\s@]{1,180}\.[^\s@]{2,}$/),
+        email: field("email", "email", EMAIL),
         address: {
           line1: field("line1", "street address"),
           city: field("city", "city"),
@@ -38,7 +40,6 @@ export async function POST(req: Request) {
           country: "US",
         },
       },
-      sentToSupplier: false,
     });
     return Response.json({ url: `/order/${id}` });
   } catch (e) {

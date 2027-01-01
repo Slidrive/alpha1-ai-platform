@@ -1,5 +1,6 @@
 import Stripe from "stripe";
 import { cartTotals, clean } from "./cart";
+import { catalog } from "./catalog";
 import { checkoutMode } from "./checkout-mode";
 import { saveOrder, type Order } from "./orders";
 import { notOnSale } from "./products";
@@ -26,14 +27,18 @@ export async function readJson(req: Request): Promise<Record<string, unknown>> {
 }
 
 const hits = new Map<string, number[]>();
-/** Ten checkouts a minute per visitor, held in memory on this server. */
-export function limit(req: Request) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || "local";
+/** Ten tries a minute per visitor for each form, held in memory on this server. */
+export function limit(req: Pick<Request, "headers">, form = "checkout", max = 10, windowMs = 60_000) {
+  const ip = `${form}:${req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || "local"}`;
   const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60_000);
-  if (recent.length >= 10) throw new CheckoutError("Too many tries. Wait a minute, then try again.", 429);
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < windowMs);
+  if (recent.length >= max) throw new CheckoutError("Too many tries. Wait a minute, then try again.", 429);
   if (hits.size > 5000) hits.clear();
   hits.set(ip, [...recent, now]);
+}
+
+export function adultOnly(v: unknown) {
+  if (v !== true) throw new CheckoutError("You must be 18 or older to order. Check the box to confirm.");
 }
 
 /** Rebuilds the cart from our own product list. Prices sent by the browser are never used. */
@@ -42,7 +47,7 @@ export function pricedCart(lines: unknown) {
   if (!cart.length || !Array.isArray(lines) || cart.length !== lines.length) {
     throw new CheckoutError("Something in your cart isn't available. Go back to the cart and check it.");
   }
-  return cartTotals(cart);
+  return cartTotals(cart, catalog());
 }
 
 const stripe = () =>
@@ -117,7 +122,7 @@ export async function paidStripeOrder(sessionId: string): Promise<Order | null> 
       email: s.customer_details?.email ?? "",
       address: { line1: a?.line1 ?? "", line2: a?.line2 ?? undefined, city: a?.city ?? "", state: a?.state ?? "", postalCode: a?.postal_code ?? "", country: a?.country ?? "" },
     },
-    sentToSupplier: false,
+    paymentId: typeof s.payment_intent === "string" ? s.payment_intent : s.payment_intent?.id,
   };
 }
 
@@ -126,9 +131,15 @@ export async function recordStripeOrder(sessionId: string) {
   return order ? saveOrder(order) : false;
 }
 
+/** Sends the whole payment back. Safe to run twice. */
+export async function refundStripe(order: Order) {
+  if (!order.paymentId) throw new Error("This order has no payment number");
+  await stripe().refunds.create({ payment_intent: order.paymentId }, { idempotencyKey: `refund-${order.id}` });
+}
+
 /** Turns any failure into a response without leaking details to the shopper. */
-export function failure(e: unknown) {
+export function failure(e: unknown, message = "Checkout isn't working right now. You haven't been charged. Try again soon.") {
   if (e instanceof CheckoutError) return Response.json({ error: e.message }, { status: e.status });
-  console.error("checkout failed:", e instanceof Error ? `${e.name}: ${e.message}` : "unknown error");
-  return Response.json({ error: "Checkout isn't working right now. You haven't been charged. Try again soon." }, { status: 502 });
+  console.error("request failed:", e instanceof Error ? `${e.name}: ${e.message}` : "unknown error");
+  return Response.json({ error: message }, { status: 502 });
 }

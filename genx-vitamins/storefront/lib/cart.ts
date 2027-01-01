@@ -70,9 +70,10 @@ export const updateQuantity = (key: string, quantity: number) =>
 export const removeFromCart = (key: string) =>
   writeCart(readCart().filter((l) => lineKey(l) !== key));
 
-export function cartTotals(lines: CartLine[]) {
+/** Pass the live product list so the owner's current prices are used. */
+export function cartTotals(lines: CartLine[], list?: Product[]) {
   const detailed = lines.flatMap((line) => {
-    const product: Product | undefined = getProduct(line.handle);
+    const product = getProduct(line.handle, list);
     if (!product) return [];
     const unit = line.subscription ? subscriptionPrice(product) : product.price;
     return [{ line, product, unit, lineTotal: Math.round(unit * line.quantity * 100) / 100 }];
