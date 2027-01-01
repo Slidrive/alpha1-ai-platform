@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import ProductArt from "@/components/ProductArt";
-import { cartTotals, lineKey, markCheckoutStarted, readCart, removeFromCart, updateQuantity, type CartLine } from "@/lib/cart";
-import { money, notOnSale, type Product } from "@/lib/products";
+import { addToCart, cartTotals, lineKey, markCheckoutStarted, readCart, removeFromCart, updateQuantity, type CartLine } from "@/lib/cart";
+import { SWITCH_OFF, fullName, getProduct, money, notOnSale, type Product } from "@/lib/products";
 import type { CheckoutMode } from "@/lib/checkout-mode";
 
 export default function CartView({ mode, catalog }: { mode: CheckoutMode; catalog: Product[] }) {
@@ -25,6 +25,10 @@ export default function CartView({ mode, catalog }: { mode: CheckoutMode; catalo
   }, []);
 
   const totals = cartTotals(lines ?? [], catalog);
+  const offers = totals.detailed.flatMap(({ product }) => {
+    const ours = product.match ? getProduct(product.match, catalog) : undefined;
+    return ours && !totals.detailed.some((d) => d.product === ours) ? [{ brand: product, ours }] : [];
+  }).filter((o, i, a) => a.findIndex((x) => x.ours === o.ours) === i);
   const blocked = mode === "stripe-live" && totals.detailed.some((d) => notOnSale(d.product, d.line.subscription));
 
   const checkout = async () => {
@@ -66,8 +70,9 @@ export default function CartView({ mode, catalog }: { mode: CheckoutMode; catalo
       )}
       {totals.count > 0 && (
         <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_360px]">
+          <div className="space-y-3">
           <ul className="space-y-3">
-            {totals.detailed.map(({ line, product, unit, lineTotal }) => {
+            {totals.detailed.map(({ line, product, unit, off, lineTotal }) => {
               const key = lineKey(line);
               return (
                 <li key={key} className="card flex gap-4 p-3 sm:p-4">
@@ -76,12 +81,14 @@ export default function CartView({ mode, catalog }: { mode: CheckoutMode; catalo
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex justify-between gap-3">
-                      <h2 className="font-display text-xl font-bold"><Link href={`/product/${product.handle}`}>{product.title}</Link></h2>
+                      <h2 className="font-display text-xl font-bold"><Link href={`/product/${product.handle}`}>{fullName(product)}</Link></h2>
                       <span className="font-display text-xl font-bold">{money(lineTotal)}</span>
                     </div>
                     <p className="text-sm text-steel">
                       {[line.size && `Size ${line.size}`, line.subscription && "Monthly", `${money(unit)} each`].filter(Boolean).join(", ")}
                     </p>
+                    {off > 0 && <p className="text-sm font-semibold text-lime">Switch offer: {money(off)} off one.</p>}
+                    {product.caution && <p className="mt-1 text-sm text-amber">{product.caution}</p>}
                     {mode === "stripe-live" && notOnSale(product, line.subscription) && (
                       <p className="text-sm text-amber">{notOnSale(product, line.subscription)}</p>
                     )}
@@ -100,6 +107,14 @@ export default function CartView({ mode, catalog }: { mode: CheckoutMode; catalo
               );
             })}
           </ul>
+          {offers.map(({ brand, ours }) => (
+            <div key={ours.handle} className="flex flex-wrap items-center gap-4 border-l-4 border-lime bg-[#131b15] p-4">
+              <ProductArt product={ours} className="h-20 w-auto" />
+              <p className="min-w-[200px] flex-1">You have {fullName(brand)}. <b className="text-white">Try {ours.title} for {money(Math.round(ours.price * (1 - SWITCH_OFF) * 100) / 100)}</b> instead of {money(ours.price)}. <Link href={`/product/${ours.handle}`} className="link">Compare them</Link> Take one or the other, not both on the same day.</p>
+              <button type="button" className="btn btn-lime !px-5 !py-2" onClick={() => addToCart({ handle: ours.handle, subscription: false })}>Add ours</button>
+            </div>
+          ))}
+          </div>
           <aside className="card p-6">
             <h2 className="font-display text-2xl font-bold">Order total</h2>
             <dl className="mt-4 space-y-2">

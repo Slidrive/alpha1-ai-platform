@@ -94,7 +94,7 @@ export async function productSave(f: FormData) {
   const s = {
     price: num("price"), cost: num("cost"), shipCost: num("shipCost"), supplierRef: text(f, "supplierRef"), facts: text(f, "facts"),
     otherIngredients: text(f, "otherIngredients"), warnings: text(f, "warnings"), madeIn: text(f, "madeIn"),
-    sampleApproved: f.get("sampleApproved") === "on", live: f.get("live") === "on",
+    sampleApproved: f.get("sampleApproved") === "on", brandApproved: f.get("brandApproved") === "on", live: f.get("live") === "on",
   };
   if ([s.price, s.cost, s.shipCost].some((n) => n !== undefined && !(n >= 0 && n < 10_000)) || s.price === 0) return back("products", "Check the dollar amounts.");
   const wanted = s.live;

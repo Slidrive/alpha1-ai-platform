@@ -12,5 +12,7 @@ Store, gym preview, monthly plan pricing, order tracking and owner area. Next.js
 - Tests: `npm test`
 - Back up the `DATA_DIR` folder. It holds customer addresses. Run one copy of the site at a time.
 
+Products live in `lib/products.ts` and `lib/shelf.ts`. Brand prices and labels were read on January 1, 2027. Check them again, and get each brand's written approval, before selling.
+
 Not built: billing for monthly programs, customer accounts, AI Dressing Room, food plans, the real gym.
 Not tested with real accounts: Stripe, Printful, Resend. Supliful orders are placed by hand from the owner area.

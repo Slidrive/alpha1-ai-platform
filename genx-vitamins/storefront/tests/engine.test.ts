@@ -7,13 +7,13 @@ import { after, before, beforeEach, test } from "node:test";
 
 process.env.DATA_DIR = mkdtempSync(path.join(tmpdir(), "genx-"));
 import { checkLogin, totp } from "../lib/admin";
-import { catalog, margins, saveSetup } from "../lib/catalog";
+import { catalog, margins, missing, saveSetup } from "../lib/catalog";
 import { pricedCart } from "../lib/checkout";
 import { all, one, run } from "../lib/db";
 import { canStop, markShipped, release, runShipments, shipmentsFor } from "../lib/fulfill";
 import { sendQueuedEmails } from "../lib/email";
 import { findOrder, saveOrder, type Order } from "../lib/orders";
-import { getProduct, notOnSale } from "../lib/products";
+import { PRODUCTS, canSubscribe, getProduct, notOnSale } from "../lib/products";
 import { dates, quote } from "../lib/program";
 import { variant } from "../lib/suppliers/printful";
 import { confirmToken, findToken, join, leave } from "../lib/waitlist";
@@ -167,6 +167,29 @@ test("program prices match the roadmap's example", () => {
   assert.equal(quote([{ price: 29 }], 3, "monthly").total, (2320 + 695) * 3);
   assert.equal(quote([], 6, "monthly").total, 0);
   assert.equal(dates(new Date("2027-01-01"), 6).length, 6);
+});
+
+test("switch offer: one of ours at 30% off per brand, never on monthly, never below zero lines", () => {
+  const line = (handle: string, quantity = 1, subscription = false) => ({ handle, quantity, subscription });
+  assert.equal(pricedCart([line("gen-x-5-htp")]).total, 25.95);
+  const c = pricedCart([line("now-5-htp"), line("gen-x-5-htp", 2)]);
+  assert.equal(c.subtotal, 42.29);
+  assert.equal(pricedCart([line("now-5-htp"), line("gen-x-5-htp", 1, true)]).subtotal, 25.19);
+  assert.equal(pricedCart([line("now-omega-3"), line("nordic-ultimate-omega"), line("gen-x-omega-3")]).detailed[2].off, 6.6, "two brands, still one discount");
+});
+
+test("every product on the shelf is complete, and brands need written approval", () => {
+  assert.equal(new Set(PRODUCTS.map((p) => p.handle)).size, PRODUCTS.length);
+  for (const p of PRODUCTS) {
+    assert.ok(p.price > 0 && p.goals.length && p.tagline, p.handle);
+    if (p.match) assert.ok(getProduct(p.match) && !getProduct(p.match)!.brand, p.handle);
+    if (/5-htp/.test(p.handle)) assert.match(p.caution!, /antidepressants/);
+  }
+  const now = getProduct("now-5-htp")!;
+  const full = { cost: 5, shipCost: 2, supplierRef: "1", sampleApproved: true, facts: "x", otherIngredients: "x", warnings: "x" };
+  assert.deepEqual(missing(now, full), ["the brand's written approval"]);
+  assert.deepEqual(missing(now, { ...full, brandApproved: true }), []);
+  assert.equal(canSubscribe(now), false);
 });
 
 test("waitlist: confirm, leave erases, unconfirmed expire", async () => {

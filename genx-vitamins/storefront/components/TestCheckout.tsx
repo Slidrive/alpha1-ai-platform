@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { cartTotals, readCart, type CartLine } from "@/lib/cart";
-import type { Product } from "@/lib/products";
+import { fullName, type Product } from "@/lib/products";
 
 const FIELDS = [
   { name: "email", label: "Email", type: "email", wide: true },
@@ -64,7 +64,7 @@ export default function TestCheckout({ catalog }: { catalog: Product[] }) {
             <ul className="mt-4 space-y-2">
               {totals.detailed.map((d, i) => (
                 <li key={i} className="flex justify-between gap-3">
-                  <span>{d.line.quantity} × {d.product.title}{d.line.size && `, ${d.line.size}`}{d.line.subscription && ", monthly"}</span>
+                  <span>{d.line.quantity} × {fullName(d.product)}{d.line.size && `, ${d.line.size}`}{d.line.subscription && ", monthly"}</span>
                   <span className="font-bold">${d.lineTotal.toFixed(2)}</span>
                 </li>
               ))}

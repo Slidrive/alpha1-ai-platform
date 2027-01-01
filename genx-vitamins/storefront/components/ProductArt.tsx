@@ -53,6 +53,20 @@ function Shape({ p }: { p: Product }) {
           <Label x={76} y={142} w={148} h={172} name={p.label} />
         </>
       );
+    case "plain": {
+      const words = p.label.split(" ");
+      const lines = words.reduce<string[]>((a, w) => (a.length && (a.at(-1) + " " + w).length <= 13 ? [...a.slice(0, -1), `${a.at(-1)} ${w}`] : [...a, w]), []);
+      return (
+        <>
+          <path d="M112 78h76v14c0 10 36 14 36 40v188c0 14-8 20-22 20H98c-14 0-22-6-22-20V132c0-26 36-30 36-40z" fill="#c9d0d6" />
+          <rect x="102" y="36" width="96" height="46" rx="7" fill="#8b959d" /><Ribs x={104} y={44} w={92} h={34} n={22} />
+          <rect x="76" y="142" width="148" height="172" fill="#f4f6f8" />
+          <text x="150" y="176" fontSize="15" fill="#4b565f" {...face}>{p.brand}</text>
+          {lines.slice(0, 4).map((l, i) => <text key={i} x="150" y={212 + i * 25} fontSize="19" fill="#0b1014" {...face}>{l}</text>)}
+          <rect x="76" y="142" width="148" height="172" fill="url(#gx-shade)" opacity=".45" />
+        </>
+      );
+    }
     case "tub":
       return (
         <>

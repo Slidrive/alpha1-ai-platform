@@ -1,5 +1,7 @@
+import { SHELF } from "./shelf";
+
 export type Category = "Supplements" | "Apparel" | "Bottles & Gear";
-export type ArtKind = "bottle" | "tub" | "tee" | "hoodie" | "joggers" | "flask" | "shaker";
+export type ArtKind = "bottle" | "tub" | "tee" | "hoodie" | "joggers" | "flask" | "shaker" | "plain";
 
 export type Product = {
   handle: string;
@@ -17,7 +19,16 @@ export type Product = {
   label: string;
   highlights: string[];
   sizes?: string[];
-  supplier: "supliful" | "printful";
+  supplier: "supliful" | "printful" | "distributor";
+  /** Set for other companies' products. Ours have none. */
+  brand?: string;
+  /** Our product that does the same job */
+  match?: string;
+  /** What a day's serving gives, and how many days are in the package. Only when both are known. */
+  serving?: { active: string; amount: number; unit: string; count: number };
+  contains?: string;
+  /** Who shouldn't take it. Shown above the button and in the cart. */
+  caution?: string;
   goals: Goal[];
   /** The rest comes from the owner area. Live checkout refuses anything that isn't live. */
   live?: boolean;
@@ -27,8 +38,8 @@ export type Product = {
   madeIn?: string;
 };
 
-export type Goal = "Daily health" | "Strength" | "Recovery" | "Women's" | "Workout gear";
-export const GOALS: Goal[] = ["Daily health", "Strength", "Recovery", "Women's", "Workout gear"];
+export type Goal = "Daily health" | "Strength" | "Recovery" | "Amino acids" | "Sleep and calm" | "Women's" | "Workout gear";
+export const GOALS: Goal[] = ["Daily health", "Strength", "Recovery", "Amino acids", "Sleep and calm", "Women's", "Workout gear"];
 
 export const CATEGORIES: Category[] = ["Supplements", "Apparel", "Bottles & Gear"];
 export const FREE_SHIPPING_AT = 60;
@@ -38,7 +49,7 @@ export const SUBSCRIBE_DISCOUNT = 0.2;
 
 const SIZES = ["S", "M", "L", "XL", "2XL"];
 
-export const PRODUCTS: Product[] = [
+const CORE: Product[] = [
   {
     handle: "daily-core-multi",
     supplier: "supliful",
@@ -84,13 +95,14 @@ export const PRODUCTS: Product[] = [
     supplier: "supliful",
     goals: ["Recovery"],
     title: "Joint Support",
-    tagline: "Collagen, glucosamine and vitamin D3 to support healthy joints.*",
+    tagline: "MSM, glucosamine and turmeric to support healthy joints.*",
     category: "Supplements",
     price: 34,
     art: "bottle",
     label: "JOINT SUPPORT",
-    photo: "/products/joint.webp",
-    highlights: ["Collagen", "Glucosamine", "Vitamin D3"],
+    highlights: ["MSM", "Glucosamine", "Turmeric"],
+    contains: "MSM, glucosamine (vegetable source), turmeric, white willow bark, boswellia, black pepper extract, hyaluronic acid, in a gelatin capsule. 60 capsules.",
+    caution: "Contains white willow bark, which is related to aspirin. Don't take it if you're allergic to aspirin. Ask your doctor first if you take a blood thinner.",
   },
   {
     handle: "gen-x-whey-protein",
@@ -169,8 +181,15 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
+export const PRODUCTS: Product[] = [...CORE, ...SHELF];
+export const BRANDS = [...new Set(SHELF.flatMap((p) => p.brand ?? []))].sort();
+/** One of our bottles at this much off when the cart also has the brand it replaces. */
+export const SWITCH_OFF = 0.3;
+export const fullName = (p: Product) => (p.brand ? `${p.brand} ${p.title}` : p.title);
+
 export const getProduct = (handle: string, list = PRODUCTS) => list.find((p) => p.handle === handle);
-export const canSubscribe = (p: Product) => p.category === "Supplements";
+/** Other brands set their own price rules, so our monthly discount is only for our line. */
+export const canSubscribe = (p: Product) => p.category === "Supplements" && !p.brand;
 export const subscriptionPrice = (p: Product) =>
   Math.round(p.price * (1 - SUBSCRIBE_DISCOUNT) * 100) / 100;
 /** Why a cart line can't be bought for real yet, or null when it can. Test mode ignores this. */

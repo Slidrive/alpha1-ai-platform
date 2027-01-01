@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { CheckoutError, adultOnly, cents, failure, limit, pricedCart, readJson } from "@/lib/checkout";
 import { checkoutMode } from "@/lib/checkout-mode";
+import { fullName } from "@/lib/products";
 import { saveOrder } from "@/lib/orders";
 import { EMAIL } from "@/lib/text";
 
@@ -23,7 +24,7 @@ export async function POST(req: Request) {
       kind: "practice",
       createdAt: new Date().toISOString(),
       items: cart.detailed.map(({ product, line, lineTotal }) => ({
-        handle: product.handle, title: product.title, size: line.size, subscription: line.subscription,
+        handle: product.handle, title: fullName(product), size: line.size, subscription: line.subscription,
         quantity: line.quantity, totalCents: cents(lineTotal),
       })),
       shippingCents: cents(cart.shipping),

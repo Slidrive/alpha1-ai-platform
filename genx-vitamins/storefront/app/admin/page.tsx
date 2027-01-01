@@ -7,7 +7,7 @@ import { all, one } from "@/lib/db";
 import { emailOn } from "@/lib/email";
 import { NEEDS_OWNER, shipmentsFor, supplierName, type Shipment } from "@/lib/fulfill";
 import { readOrder, type Order, type OrderItem } from "@/lib/orders";
-import { money } from "@/lib/products";
+import { fullName, money } from "@/lib/products";
 import { orderNumber, usd } from "@/lib/text";
 import { listCounts, salesSince, waitingOnOwner } from "@/lib/worker";
 import { login, logout, messageDone, productSave, requestAction, shipmentAction } from "./actions";
@@ -156,7 +156,7 @@ function Products() {
         const s = saved[p.handle] ?? {};
         const gaps = missing(p, s);
         const m = margins(p, s);
-        const low = [m.once, m.monthly].some((x) => x !== null && x < 0.4);
+        const low = [m.once, m.monthly, m.switched].some((x) => x !== null && x < 0.4);
         const input = (name: string, label: string, value: string | number | undefined, type = "text") => (
           <label className="text-sm font-semibold">{label}<input name={name} defaultValue={value ?? ""} {...(type === "number" && { type, step: "0.01", min: "0" })} className="field mt-1" /></label>
         );
@@ -164,8 +164,8 @@ function Products() {
         return (
           <details key={p.handle} className="card p-5">
             <summary className="cursor-pointer">
-              <span className="font-display text-xl font-bold text-white">{p.title}</span>{" "}
-              <span>{money(p.price)}. Kept: {pct(m.once)}{m.monthly !== null && `, monthly ${pct(m.monthly)}`}. {p.live ? <b className="text-lime">Live</b> : "Not live"}</span>
+              <span className="font-display text-xl font-bold text-white">{fullName(p)}</span>{" "}
+              <span>{money(p.price)}. Kept: {pct(m.once)}{m.monthly !== null && `, monthly ${pct(m.monthly)}`}{m.switched !== null && `, switch offer ${pct(m.switched)}`}. {p.live ? <b className="text-lime">Live</b> : "Not live"}</span>
               {low && <span className="block font-semibold text-amber">Keeps less than 40%.</span>}
               {gaps.length > 0 && <span className="block text-sm text-steel">Missing: {gaps.join(", ")}</span>}
             </summary>
@@ -175,6 +175,7 @@ function Products() {
               {input("supplierRef", `${supplierName(p.supplier)} product ID${p.sizes ? " (S=123, M=456)" : ""}`, s.supplierRef)}{input("madeIn", "Made in", s.madeIn)}
               {p.category === "Supplements" && <>{area("facts", "Supplement Facts, copied from the supplier's panel. One per line: name | amount | % daily value", s.facts)}{area("otherIngredients", "Other ingredients and allergens", s.otherIngredients)}{area("warnings", "Warnings", s.warnings)}</>}
               <label className="flex items-center gap-2 font-semibold"><input type="checkbox" name="sampleApproved" defaultChecked={s.sampleApproved} className="h-5 w-5" />I approved a real sample</label>
+              {p.brand && <label className="flex items-center gap-2 font-semibold"><input type="checkbox" name="brandApproved" defaultChecked={s.brandApproved} className="h-5 w-5" />I have {p.brand}&apos;s OK in writing</label>}
               <label className="flex items-center gap-2 font-semibold"><input type="checkbox" name="live" defaultChecked={s.live} className="h-5 w-5" />Sell this for real</label>
               <button className="btn btn-lime justify-self-start">Save {p.title}</button>
             </form>

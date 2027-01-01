@@ -1,6 +1,7 @@
 import {
   FREE_SHIPPING_AT,
   SHIPPING_FLAT,
+  SWITCH_OFF,
   canSubscribe,
   getProduct,
   subscriptionPrice,
@@ -76,8 +77,15 @@ export function cartTotals(lines: CartLine[], list?: Product[]) {
     const product = getProduct(line.handle, list);
     if (!product) return [];
     const unit = line.subscription ? subscriptionPrice(product) : product.price;
-    return [{ line, product, unit, lineTotal: Math.round(unit * line.quantity * 100) / 100 }];
+    return [{ line, product, unit, off: 0, lineTotal: Math.round(unit * line.quantity * 100) / 100 }];
   });
+  // Switch offer: one bottle of ours at a discount for each brand in the cart that it can replace. Never on a monthly price.
+  const ours = new Set(detailed.flatMap((d) => d.product.match ?? []));
+  for (const d of detailed) {
+    if (d.line.subscription || !ours.delete(d.product.handle)) continue;
+    d.off = Math.round(d.unit * SWITCH_OFF * 100) / 100;
+    d.lineTotal = Math.round((d.lineTotal - d.off) * 100) / 100;
+  }
   const subtotal = Math.round(detailed.reduce((n, d) => n + d.lineTotal, 0) * 100) / 100;
   const freeShipping = subtotal >= FREE_SHIPPING_AT;
   const shipping = freeShipping || !detailed.length ? 0 : SHIPPING_FLAT;

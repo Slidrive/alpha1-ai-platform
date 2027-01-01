@@ -60,6 +60,7 @@ export default function ProgramBuilder({ products }: { products: Product[] }) {
             })}
           </div>
           {twoMultis && <p role="alert" className="mt-3 text-amber">That&apos;s two multivitamins with many of the same ingredients. Pick one.</p>}
+          {items.filter((p) => p.caution).map((p) => <p key={p.handle} className="mt-3 border-l-4 border-amber pl-4 text-sm"><b className="text-amber">{p.title}:</b> {p.caution}</p>)}
           <p className="mt-3 text-sm text-steel">A plan works without supplements too. Talk to your doctor first if you take medication, have a health condition, or are pregnant or nursing.</p>
         </fieldset>
         <fieldset>

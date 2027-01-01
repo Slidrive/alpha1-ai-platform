@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: { absolute: "Gen X Vitamins: suppleme
 export const dynamic = "force-dynamic";
 
 const BLURB = {
-  Supplements: "Daily multis, recovery, joints and whey protein.",
+  Supplements: "Our line and the brands you know: vitamins, 5-HTP, amino acids, protein.",
   Apparel: "Tee, hoodie and joggers with the new X.",
   "Bottles & Gear": "Insulated bottle and a leak-proof shaker.",
 };
@@ -51,7 +51,18 @@ export default function VitaminsPage() {
           <Link href="/shop?category=Supplements" className="link">See all supplements</Link>
         </div>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {getProductsByCategory("Supplements").filter((p) => !p.womens).map((p) => <ProductCard key={p.handle} product={p} />)}
+          {["daily-core-multi", "gen-x-5-htp", "gen-x-bcaa", "gen-x-magnesium"].map((h) => getProduct(h, list)!).map((p) => <ProductCard key={p.handle} product={p} />)}
+        </div>
+      </section>
+
+      <section className="container-x pt-24">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="font-display text-4xl font-bold sm:text-5xl">Brands you already take</h2>
+          <Link href="/shop?category=Supplements" className="link">See every brand</Link>
+        </div>
+        <p className="mt-3 max-w-2xl text-xl text-steel">Get your usual. If you&apos;re curious, put our version in the same cart and the first bottle is 30% off.</p>
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {["nature-made-d3", "now-5-htp", "on-gold-standard-whey", "now-amino-9"].map((h) => <ProductCard key={h} product={getProduct(h, list)!} />)}
         </div>
       </section>
 

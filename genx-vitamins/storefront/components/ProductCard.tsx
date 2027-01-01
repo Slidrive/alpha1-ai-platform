@@ -9,7 +9,7 @@ export default function ProductCard({ product }: { product: Product }) {
         <ProductArt product={product} className="h-[86%] w-auto transition duration-300 group-hover:scale-105" />
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5">
-        <h3 className="font-display text-xl font-bold">{product.title}</h3>
+        <h3 className="font-display text-xl font-bold">{product.brand && <span className="block text-base text-sky">{product.brand}</span>}{product.title}</h3>
         <p className="text-sm text-steel">{product.tagline}</p>
         <div className="mt-auto flex items-baseline justify-between pt-3">
           <span className="font-display text-2xl font-bold">{money(product.price)}</span>

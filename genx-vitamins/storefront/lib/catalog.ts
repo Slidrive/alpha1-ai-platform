@@ -1,11 +1,11 @@
 import { all, run } from "./db";
-import { PRODUCTS, canSubscribe, subscriptionPrice, type Product } from "./products";
+import { PRODUCTS, SWITCH_OFF, canSubscribe, subscriptionPrice, type Product } from "./products";
 
 /** What the owner fills in for each product. Costs stay on the server. */
 export type Setup = {
   price?: number; cost?: number; shipCost?: number; supplierRef?: string;
   facts?: string; otherIngredients?: string; warnings?: string; madeIn?: string;
-  sampleApproved?: boolean; live?: boolean;
+  sampleApproved?: boolean; brandApproved?: boolean; live?: boolean;
 };
 
 export function setups(): Record<string, Setup> {
@@ -19,6 +19,7 @@ export function missing(p: Product, s: Setup): string[] {
     [s.shipCost === undefined, "shipping cost"],
     [!s.supplierRef, "supplier product ID"],
     [!s.sampleApproved, "approved sample"],
+    [Boolean(p.brand) && !s.brandApproved, "the brand's written approval"],
     [p.category === "Supplements" && !s.facts, "Supplement Facts"],
     [p.category === "Supplements" && !s.otherIngredients, "other ingredients and allergens"],
     [p.category === "Supplements" && !s.warnings, "warnings"],
@@ -34,6 +35,7 @@ export function margin(price: number, s: Setup): number | null {
 export const margins = (p: Product, s: Setup) => ({
   once: margin(p.price, s),
   monthly: canSubscribe(p) ? margin(subscriptionPrice(p), s) : null,
+  switched: PRODUCTS.some((x) => x.match === p.handle) ? margin(p.price * (1 - SWITCH_OFF), s) : null,
 });
 
 /** The product list with the owner's prices and labels applied. Safe to send to the browser. */

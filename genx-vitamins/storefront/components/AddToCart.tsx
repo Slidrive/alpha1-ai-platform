@@ -19,6 +19,7 @@ export default function AddToCart({ product }: { product: Product }) {
 
   return (
     <div className="flex flex-col gap-5">
+      {product.caution && <p className="border-l-4 border-amber pl-4"><b className="text-amber">Read this first.</b> {product.caution}</p>}
       {subs && (
         <fieldset className="grid gap-3 sm:grid-cols-2">
           <legend className="sr-only">How often</legend>

@@ -3,7 +3,7 @@ import { cartTotals, clean } from "./cart";
 import { catalog } from "./catalog";
 import { checkoutMode } from "./checkout-mode";
 import { saveOrder, type Order } from "./orders";
-import { notOnSale } from "./products";
+import { fullName, notOnSale } from "./products";
 
 export const cents = (dollars: number) => Math.round(dollars * 100);
 
@@ -65,14 +65,15 @@ export async function startStripeCheckout(lines: unknown): Promise<string> {
   const session = await stripe().checkout.sessions.create({
     mode: "payment",
     allowed_payment_method_types: ["card"],
-    line_items: cart.detailed.map(({ product, line, unit }) => ({
-      quantity: line.quantity,
+    // The one discounted bottle is its own line, because Stripe charges one price per line.
+    line_items: cart.detailed.flatMap((d) => (d.off ? [{ ...d, unit: d.unit - d.off, n: 1 }, { ...d, n: d.line.quantity - 1 }] : [{ ...d, n: d.line.quantity }])).filter((d) => d.n > 0).map(({ product, line, unit, n }) => ({
+      quantity: n,
       price_data: {
         currency: "usd",
         unit_amount: cents(unit),
         tax_behavior: "exclusive",
         product_data: {
-          name: line.size ? `${product.title}, size ${line.size}` : product.title,
+          name: line.size ? `${product.title}, size ${line.size}` : fullName(product),
           metadata: { handle: product.handle, ...(line.size && { size: line.size }) },
         },
       },
